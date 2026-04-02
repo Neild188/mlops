@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PropTech — Évaluateur immobilier</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #f5f2ee;
+      --surface: #fffdf9;
+      --ink: #1a1814;
+      --ink-soft: #6b6760;
+      --accent: #c8502a;
+      --accent-light: #f5ece8;
+      --border: #e2ded8;
+      --green: #2a6b45;
+      --green-light: #e8f2ec;
+      --red: #b03020;
+      --red-light: #faecea;
+      --radius: 12px;
+      --shadow: 0 2px 16px rgba(26,24,20,0.08);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* Header */
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+    header .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      letter-spacing: -0.3px;
+    }
+    header .logo span { color: var(--accent); }
+    header .tagline {
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
+      font-weight: 300;
+    }
+
+    /* Main layout */
+    main {
+      max-width: 960px;
+      margin: 48px auto;
+      padding: 0 24px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 32px;
+      border-bottom: 1.5px solid var(--border);
+      padding-bottom: 0;
+    }
+    .tab-btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      background: none;
+      border: none;
+      padding: 12px 20px;
+      cursor: pointer;
+      border-bottom: 2.5px solid transparent;
+      margin-bottom: -1.5px;
+      transition: color .15s, border-color .15s;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px;
+    }
+    .card-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+    .card-desc {
+      font-size: 14px;
+      color: var(--ink-soft);
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    /* Form grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    input, select {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      transition: border-color .15s;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+
+    /* Checkboxes */
+    .checkbox-row {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      padding: 0;
+    }
+
+    /* Divider */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0;
+    }
+    .divider-label {
+      font-size: 11px;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 20px;
+    }
+
+    /* Submit */
+    .btn {
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 12px 28px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .form-actions { margin-top: 28px; }
+
+    /* Results */
+    .result-box {
+      margin-top: 28px;
+      padding: 24px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: none;
+    }
+    .result-box.visible { display: block; }
+
+    .result-price {
+      font-family: 'DM Serif Display', serif;
+      font-size: 38px;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .result-sqm {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 20px;
+    }
+    .result-interval {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 20px;
+    }
+
+    .anomaly-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+    .anomaly-badge.ok { background: var(--green-light); color: var(--green); }
+    .anomaly-badge.warn { background: var(--red-light); color: var(--red); }
+
+    .anomaly-explanation {
+      margin-top: 12px;
+      font-size: 14px;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+
+    /* Search results */
+    .search-results { margin-top: 28px; display: none; }
+    .search-results.visible { display: block; }
+    .results-count {
+      font-size: 13px;
+      color: var(--ink-soft);
+      margin-bottom: 16px;
+    }
+    .property-list { display: flex; flex-direction: column; gap: 12px; }
+    .property-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .property-card .prop-info { font-size: 15px; font-weight: 500; }
+    .property-card .prop-detail { font-size: 13px; color: var(--ink-soft); margin-top: 3px; }
+    .property-card .prop-price {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      color: var(--accent);
+      text-align: right;
+    }
+    .property-card .prop-sqm { font-size: 12px; color: var(--ink-soft); text-align: right; }
+
+    /* Error */
+    .error-box {
+      margin-top: 20px;
+      padding: 14px 18px;
+      background: var(--red-light);
+      color: var(--red);
+      border-radius: 8px;
+      font-size: 14px;
+      display: none;
+    }
+    .error-box.visible { display: block; }
+
+    /* Loading */
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin .6s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 600px) {
+      .form-grid { grid-template-columns: 1fr; }
+      header { padding: 0 20px; }
+      main { margin: 28px auto; }
+      .card { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Prop<span>Tech</span></div>
+  <div class="tagline">Aide à la décision immobilière</div>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('evaluate')">Évaluer un bien</button>
+    <button class="tab-btn" onclick="switchTab('search')">Rechercher</button>
+  </div>
+
+  <!-- Tab Évaluer -->
+  <div class="tab-panel active" id="tab-evaluate">
+    <div class="card">
+      <div class="card-title">Évaluer un bien</div>
+      <div class="card-desc">Obtenez une estimation du prix marché et détectez si le prix demandé est cohérent.</div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Ville</label>
+          <input type="text" id="ev-city" placeholder="Paris" value="Paris" />
+        </div>
+        <div class="form-group">
+          <label>Code postal</label>
+          <input type="text" id="ev-zip" placeholder="75011" value="75011" />
+        </div>
+        <div class="form-group">
+          <label>Surface (m²)</label>
+          <input type="number" id="ev-surface" placeholder="65" value="65" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Nombre de pièces</label>
+          <input type="number" id="ev-rooms" placeholder="3" value="3" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Étage</label>
+          <input type="number" id="ev-floor" placeholder="4" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Type de bien</label>
+          <select id="ev-type">
+            <option value="apartment">Appartement</option>
+            <option value="house">Maison</option>
+          </select>
+        </div>
+        <div class="form-group full">
+          <label>Options</label>
+          <div class="checkbox-row">
+            <label class="checkbox-label">
+              <input type="checkbox" id="ev-elevator" /> Ascenseur
+            </label>
+            <label class="checkbox-label">
+              <input type="checkbox" id="ev-parking" /> Parking
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <hr class="divider" />
+      <div class="divider-label">Détection d'anomalie (optionnel)</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Prix demandé (€)</label>
+          <input type="number" id="ev-asking" placeholder="520 000" />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" id="ev-btn" onclick="estimerBien()">Estimer</button>
+      </div>
+
+      <div class="error-box" id="ev-error"></div>
+
+      <div class="result-box" id="ev-result">
+        <div class="result-price" id="ev-price"></div>
+        <div class="result-sqm" id="ev-sqm"></div>
+        <div class="result-interval" id="ev-interval"></div>
+        <div class="anomaly-badge" id="ev-anomaly-badge"></div>
+        <div class="anomaly-explanation" id="ev-anomaly-text"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab Rechercher -->
+  <div class="tab-panel" id="tab-search">
+    <div class="card">
+      <div class="card-title">Rechercher des biens</div>
+      <div class="card-desc">Trouvez des biens correspondant à vos critères avec une estimation de leur valeur.</div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Ville</label>
+          <input type="text" id="sr-city" placeholder="Paris" value="Paris" />
+        </div>
+        <div class="form-group">
+          <label>Budget maximum (€)</label>
+          <input type="number" id="sr-budget" placeholder="500 000" value="500000" />
+        </div>
+        <div class="form-group">
+          <label>Surface minimum (m²)</label>
+          <input type="number" id="sr-surface" placeholder="40" value="40" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Pièces minimum</label>
+          <input type="number" id="sr-rooms" placeholder="2" value="2" min="1" />
+        </div>
+        <div class="form-group">
+          <label>Type de bien</label>
+          <select id="sr-type">
+            <option value="apartment">Appartement</option>
+            <option value="house">Maison</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn btn-primary" id="sr-btn" onclick="search()">Rechercher</button>
+      </div>
+
+      <div class="error-box" id="sr-error"></div>
+
+      <div class="search-results" id="sr-results">
+        <div class="results-count" id="sr-count"></div>
+        <div class="property-list" id="sr-list"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  const API = "http://localhost:8000";
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => {
+      b.classList.toggle('active', (i === 0 && name === 'evaluate') || (i === 1 && name === 'search'));
+    });
+    document.getElementById('tab-evaluate').classList.toggle('active', name === 'evaluate');
+    document.getElementById('tab-search').classList.toggle('active', name === 'search');
+  }
+
+  function fmt(n) {
+    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n);
+  }
+
+  function setLoading(btnId, loading) {
+    const btn = document.getElementById(btnId);
+    if (loading) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Calcul…';
+    } else {
+      btn.disabled = false;
+      btn.innerHTML = btnId === 'ev-btn' ? 'Estimer' : 'Rechercher';
+    }
+  }
+
+  function showError(id, msg) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.classList.add('visible');
+  }
+
+  function hideError(id) {
+    document.getElementById(id).classList.remove('visible');
+  }
+
+  async function estimerBien() {
+    hideError('ev-error');
+    document.getElementById('ev-result').classList.remove('visible');
+    setLoading('ev-btn', true);
+
+    const body = {
+      city: document.getElementById('ev-city').value,
+      zip_code: document.getElementById('ev-zip').value,
+      surface_m2: parseFloat(document.getElementById('ev-surface').value),
+      rooms: parseInt(document.getElementById('ev-rooms').value),
+      floor: document.getElementById('ev-floor').value ? parseInt(document.getElementById('ev-floor').value) : null,
+      has_elevator: document.getElementById('ev-elevator').checked,
+      has_parking: document.getElementById('ev-parking').checked,
+      property_type: document.getElementById('ev-type').value,
+      asking_price: document.getElementById('ev-asking').value ? parseFloat(document.getElementById('ev-asking').value) : null,
+    };
+
+    try {
+      const [evalRes, anomalyRes] = await Promise.all([
+        fetch(`${API}/evaluate`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+        body.asking_price
+          ? fetch(`${API}/anomalies`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+          : Promise.resolve(null),
+      ]);
+
+      if (!evalRes.ok) throw new Error((await evalRes.json()).detail || 'Erreur API');
+      const evalData = await evalRes.json();
+
+      document.getElementById('ev-price').textContent = fmt(evalData.estimated_price);
+      document.getElementById('ev-sqm').textContent = `${fmt(evalData.price_per_sqm)} / m²`;
+      document.getElementById('ev-interval').textContent =
+        `Fourchette estimée : ${fmt(evalData.confidence_interval[0])} – ${fmt(evalData.confidence_interval[1])}`;
+
+      const badge = document.getElementById('ev-anomaly-badge');
+      const text = document.getElementById('ev-anomaly-text');
+
+      if (anomalyRes) {
+        const anomalyData = await anomalyRes.json();
+        badge.className = 'anomaly-badge ' + (anomalyData.is_anomaly ? 'warn' : 'ok');
+        badge.textContent = anomalyData.is_anomaly
+          ? `Anomalie détectée (${anomalyData.deviation_pct > 0 ? '+' : ''}${anomalyData.deviation_pct}%)`
+          : 'Prix cohérent avec le marché';
+        text.textContent = anomalyData.explanation;
+      } else {
+        badge.className = '';
+        badge.textContent = '';
+        text.textContent = '';
+      }
+
+      document.getElementById('ev-result').classList.add('visible');
+    } catch (e) {
+      showError('ev-error', e.message);
+    } finally {
+      setLoading('ev-btn', false);
+    }
+  }
+
+  async function search() {
+    hideError('sr-error');
+    document.getElementById('sr-results').classList.remove('visible');
+    setLoading('sr-btn', true);
+
+    const params = new URLSearchParams({
+      city: document.getElementById('sr-city').value,
+      budget_max: document.getElementById('sr-budget').value,
+      surface_min: document.getElementById('sr-surface').value,
+      rooms_min: document.getElementById('sr-rooms').value,
+      property_type: document.getElementById('sr-type').value,
+    });
+
+    try {
+      const res = await fetch(`${API}/search?${params}`);
+      if (!res.ok) throw new Error((await res.json()).detail || 'Erreur API');
+      const data = await res.json();
+
+      document.getElementById('sr-count').textContent =
+        data.total === 0 ? 'Aucun bien trouvé.' : `${data.total} bien${data.total > 1 ? 's' : ''} trouvé${data.total > 1 ? 's' : ''}`;
+
+      const list = document.getElementById('sr-list');
+      list.innerHTML = data.results.map(p => `
+        <div class="property-card">
+          <div>
+            <div class="prop-info">${p.surface_m2} m² · ${p.rooms} pièce${p.rooms > 1 ? 's' : ''}</div>
+            <div class="prop-detail">${p.city} ${p.zip_code} · ${p.property_type === 'apartment' ? 'Appartement' : 'Maison'}</div>
+          </div>
+          <div>
+            <div class="prop-price">${fmt(p.price)}</div>
+            <div class="prop-sqm">${fmt(p.price_per_sqm)} / m²</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('sr-results').classList.add('visible');
+    } catch (e) {
+      showError('sr-error', e.message);
+    } finally {
+      setLoading('sr-btn', false);
+    }
+  }
+</script>
+</body>
+</html>
