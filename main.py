@@ -1,16 +1,9 @@
 from fastapi import FastAPI, HTTPException
-from contextlib import asynccontextmanager
 from fastapi.middleware.cors import CORSMiddleware
+from contextlib import asynccontextmanager
+from schemas import PropertyInput, EvaluationResponse, AnomalyResponse, SearchInput, SearchResponse
+from model import estimate_price, estimate_price_with_interval, detect_anomaly, search_properties
 
-
-from schemas import (
-    PropertyInput,
-    EvaluationResponse,
-    AnomalyResponse,
-    SearchInput,
-    SearchResponse,
-)
-from model import estimate_price, detect_anomaly, search_properties
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -24,6 +17,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -31,9 +25,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-@app.get("/")
-def root():
-    return {"message": "API PropTech running"}
 
 @app.get("/health")
 def health():
@@ -43,16 +34,7 @@ def health():
 @app.post("/evaluate", response_model=EvaluationResponse)
 def evaluate(property: PropertyInput):
     try:
-        estimated_price = estimate_price(property)
-        confidence_interval = (
-            round(estimated_price * 0.92),
-            round(estimated_price * 1.08),
-        )
-        return EvaluationResponse(
-            estimated_price=round(estimated_price),
-            confidence_interval=confidence_interval,
-            price_per_sqm=round(estimated_price / property.surface_m2),
-        )
+        return estimate_price_with_interval(property)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
