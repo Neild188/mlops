@@ -26,7 +26,7 @@ REQUIRED_COLUMNS = [
 
 KEEP_TYPES = ["Appartement", "Maison"]
 
-OUTPUT_DIR = Path(_file_).parent
+OUTPUT_DIR = Path(__file__).parent
 OUTPUT_FILE = OUTPUT_DIR / "dvf_clean.csv"
 
 
@@ -134,5 +134,5 @@ def main():
     print(f"\n✓ Sauvegardé dans {OUTPUT_FILE} ({len(clean_df):,} lignes)")
 
 
-if _name_ == "_main_":
+if __name__ == "__main__":
     main()
