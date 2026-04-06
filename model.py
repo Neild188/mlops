@@ -8,13 +8,6 @@ MODEL_PATH = Path(os.getenv("MODEL_PATH", "model.joblib"))
 
 ANOMALY_THRESHOLD_PCT = 15.0
 
-FEATURES = [
-    "surface_reelle_bati",
-    "nombre_pieces_principales",
-    "code_departement",
-    "type_local",
-]
-
 TYPE_MAP = {
     "apartment": "Appartement",
     "house": "Maison",
@@ -23,8 +16,7 @@ TYPE_MAP = {
 def _load_model():
     if not MODEL_PATH.exists():
         raise FileNotFoundError(
-            f"Modèle introuvable : {MODEL_PATH}\n"
-            "Lance d'abord : python training/train.py"
+            f"Model not found: {MODEL_PATH}\n"
         )
     return joblib.load(MODEL_PATH)
 
@@ -45,11 +37,20 @@ def estimate_price(property: PropertyInput) -> float:
     return float(_model.predict(row)[0])
 
 
+def estimate_price_with_interval(property: PropertyInput) -> dict:
+    price = estimate_price(property)
+    return {
+        "estimated_price": round(price),
+        "confidence_interval": (round(price * 0.92), round(price * 1.08)),
+        "price_per_sqm": round(price / property.surface_m2),
+    }
+
+
 def detect_anomaly(
     estimated_price: float, asking_price: float | None
 ) -> tuple[bool, float, str]:
     if asking_price is None:
-        return False, 0.0, "Aucun prix demandé fourni."
+        return False, 0.0, "No asking price provided."
 
     deviation_pct = ((asking_price - estimated_price) / estimated_price) * 100
 

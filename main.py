@@ -17,7 +17,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-
+# CORS is set to allow all origins so that the local HTML UI (ui/index.html
+# opened directly from the filesystem) can call the API during development.
+# This is intentionally permissive and NOT suitable for a production deployment
+# where the API is exposed publicly. In production, replace allow_origins=["*"]
+# with the exact domain(s) of the front-end.
+# ⚠️ This configuration has not been reviewed by a security expert.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
